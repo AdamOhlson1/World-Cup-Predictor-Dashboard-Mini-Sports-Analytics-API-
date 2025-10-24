@@ -12,7 +12,6 @@ namespace WorldCupPredictor.API.Models
     public double FormScore { get; set; }
     public double Probability { get; set; }
 
-    // Navigation property
     public Team? Team { get; set; }
   }
 }

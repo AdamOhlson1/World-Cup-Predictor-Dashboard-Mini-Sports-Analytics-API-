@@ -1,5 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
-using WorldCupPredictor.API.Services;
+using Microsoft.EntityFrameworkCore;
+using WorldCupPredictor.API.Dtos;
+using WorldCupPredictor.API.Models;
+using WorldCupPredictor.API.Data;
 
 namespace WorldCupPredictor.API.Controllers
 {
@@ -7,32 +10,38 @@ namespace WorldCupPredictor.API.Controllers
   [Route("api/[controller]")]
   public class PredictionController : ControllerBase
   {
-    private readonly PredictionService _predictionService;
+    private readonly AppDbContext _context;
 
-    public PredictionController(PredictionService predictionService)
+    public PredictionController(AppDbContext context)
     {
-      _predictionService = predictionService;
+      _context = context;
     }
 
-    // GET: api/Prediction
     [HttpGet]
     public async Task<IActionResult> GetPredictions()
     {
-      var predictions = await _predictionService.GetTeamPredictionsAsync();
-      return Ok(predictions);
+      // Hämtar alla lag inklusive statistik
+      var teams = await _context.Teams
+          .Include(t => t.Stats)
+          .Where(t => t.Rank != null) // filtrera bort lag utan Rank
+          .ToListAsync();
+
+      // Mappning till DTO
+      var dtoList = teams
+          .Select(t => new TeamPredictionDto
+          {
+            TeamId = t.Id,
+            TeamName = t.Name,
+            CountryCode = t.CountryCode,
+            Probability = t.Stats?.Probability ?? 0,
+            Rank = t.Rank!.Value
+          })
+          .OrderByDescending(t => t.Probability)
+          .ToList();
+
+      return Ok(dtoList);
     }
 
-    // GET: api/Prediction/{teamId}
-    [HttpGet("{teamId}")]
-    public async Task<IActionResult> GetTeamPrediction(int teamId)
-    {
-      var predictions = await _predictionService.GetTeamPredictionsAsync();
-      var teamPrediction = predictions.FirstOrDefault(p => p.TeamId == teamId);
 
-      if (teamPrediction == null)
-        return NotFound("Team not found");
-
-      return Ok(teamPrediction);
-    }
   }
 }

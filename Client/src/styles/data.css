@@ -1,0 +1,23 @@
+/* data.css */
+.data-container {
+  max-width: 800px; 
+  margin: 20px auto; 
+  padding: 20px; 
+  line-height: 24px; 
+  font-size: 19px; 
+  background-color: #ccc; 
+  border-radius: 12px; 
+  box-shadow: 0 2px 8px rgb(0, 0, 0); 
+}
+
+.data-container p {
+  margin-bottom: 16px; 
+}
+
+.data-container a {
+  text-decoration: underline;
+}
+
+.data-container a:hover {
+  text-decoration: none;
+}

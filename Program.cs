@@ -4,31 +4,44 @@ using WorldCupPredictor.API.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Lägg till DbContext
+// ----- Lägg till DbContext -----
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
-    // Försök först hämta från miljövariabel, annars från appsettings
+
     var connectionString = Environment.GetEnvironmentVariable("WCP_DB_CONNECTION")
         ?? builder.Configuration.GetConnectionString("DefaultConnection");
 
     options.UseSqlServer(connectionString);
 });
 
-
-// Lägg till services
+// ----- Lägg till services -----
 builder.Services.AddScoped<OpenFootballService>();
 builder.Services.AddScoped<PredictionService>();
 
-// Lägg till controllers
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(o =>
+    {
+        o.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
+    });
 
-// Lägg till Swagger
+// ----- Lägg till CORS för frontend -----
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowFrontend", policy =>
+    {
+        policy.WithOrigins("http://localhost:5173")  // Din React frontend URL
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
+// ----- Lägg till Swagger -----
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// Middleware
+// ----- Middleware -----
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -36,6 +49,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// ----- CORS måste komma innan Authorization -----
+app.UseCors("AllowFrontend");
 
 app.UseAuthorization();
 

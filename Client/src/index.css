@@ -1,0 +1,73 @@
+body, html {
+  margin: 8px;
+  padding: 8px;
+  font-size: 16px;
+  font-family: 'Times New Roman', Times, serif;
+  text-align: center;
+}
+
+.home-container {
+  padding: 32px;
+}
+
+.search-input {
+  padding: 8px 16px;
+  margin-top: 16px;
+  border-radius: 8px;
+  border: 1px solid black;
+  width: 250px;
+}
+
+.teams-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.team-card {
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  background-color: white;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between; 
+}
+
+.team-card:hover {
+  transform: scale(1.03);
+  box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+}
+
+.team-code {
+  font-size: 14px;
+  color: #888;
+}
+
+.team-name,
+.team-rank,
+.team-probability {
+  margin: 0; 
+  padding: 4px 0; 
+}
+
+.explanation-button-container {
+  margin-top: 36px;
+}
+
+.explanation-button {
+  padding: 16px 24px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  background-color: lightgray;
+}
+
+.explanation-button:hover {
+  background-color: gray;
+}
